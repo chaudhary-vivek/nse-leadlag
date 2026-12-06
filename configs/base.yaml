@@ -1,0 +1,76 @@
+# Base configuration — loaded by every script and experiment.
+# To run a new experiment, copy this file (or lasso_baseline.yaml) under a new name
+# in configs/ and change only the fields that differ. Never edit past configs.
+
+# ---------------------------------------------------------------------------
+# Date range
+# ---------------------------------------------------------------------------
+start_date: "2015-01-01"
+end_date: "2026-12-06"   # update to today before each run
+
+# ---------------------------------------------------------------------------
+# Point-in-time universe (universe.py)
+# ---------------------------------------------------------------------------
+universe:
+  top_n: 200                     # keep the 200 most liquid stocks each month
+  liquidity_lookback_days: 126   # ~6 months of trading days for median traded value
+  min_history_days: 200          # minimum days a stock must have before entering
+
+# ---------------------------------------------------------------------------
+# Walk-forward (walkforward.py)
+# ---------------------------------------------------------------------------
+walk_forward:
+  train_days: 504    # ~2 years
+  step_days: 21      # refit every ~1 month
+  gap_days: 2        # gap between last train day and first test day (no-lookahead buffer)
+  val_days: 63       # last N days of training window used for lambda selection (Lasso)
+
+# ---------------------------------------------------------------------------
+# Lasso baseline (lasso_leadlag.py)
+# ---------------------------------------------------------------------------
+lasso:
+  n_lambda: 20
+  warm_start: true
+  feature_lags: [1, 2]           # close-to-close return lags to include as features
+
+# ---------------------------------------------------------------------------
+# Cost model (costs.py)
+# OPEN ITEM: rates below are placeholders — verify from official NSE/SEBI sources
+# before enabling. Record each rate's source URL and effective date here.
+# ---------------------------------------------------------------------------
+costs:
+  enabled: false   # set to true once costs.py is implemented and rates are verified
+
+  # Cash delivery (long side)
+  # Source: TBD — verify before use
+  stt_buy_delivery: 0.001       # 0.10% of turnover on buy side (delivery)
+  stt_sell_delivery: 0.001      # 0.10% of turnover on sell side (delivery)
+  exchange_txn_charge: 0.0000335  # NSE transaction charge (verify current rate)
+  sebi_fee: 0.000001             # SEBI turnover fee (verify current rate)
+  stamp_duty_buy: 0.00015        # 0.015% on buy side (varies by state; use national rate)
+  gst_on_charges: 0.18           # 18% GST applied to brokerage + exchange + SEBI fees
+  brokerage_flat: 20.0           # flat ₹20 per order (Zerodha-style discount broker)
+
+  # Stock futures (short side)
+  # Source: TBD — verify before use
+  stt_sell_futures: 0.0001       # 0.01% of turnover on sell side (futures)
+  exchange_txn_charge_fo: 0.0000195
+  slippage_bps: 5.0              # one-way slippage in basis points (conservative estimate)
+
+# ---------------------------------------------------------------------------
+# Data paths
+# ---------------------------------------------------------------------------
+data:
+  raw_dir: "data/raw"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+
+  # Download behaviour
+  request_delay_seconds: 0.75    # polite delay between HTTP requests
+  max_retries: 3
+  backoff_factor: 2.0            # exponential backoff multiplier
+
+  # Verified 2026-12-06: new UDiFF format available from 2024-01-02; old format
+  # returns 404 for dates >= ~2024-12. Overlap Jan–Nov 2024: both serve the file.
+  # We prefer new for dates >= cutover, old for earlier.
+  udiff_cutover_date: "2024-01-01"

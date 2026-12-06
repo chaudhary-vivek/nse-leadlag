@@ -1,0 +1,1 @@
+run_id,timestamp,config_file,model_type,test_start,test_end,n_refits,mean_rank_ic,rank_ic_tstat_nw,mean_ic_cc_untradeable,sharpe_gross,sharpe_net,n_variants_logged,notes

@@ -146,9 +146,9 @@ For each target stock i, at each walk-forward refit:
 
 ## 8. Sunday 1 checklist
 
-- [ ] Scaffold the repo as in section 4, with `pyproject.toml`, ruff, pytest and `.gitignore` (which excludes `data/`).
-- [ ] `utils/calendar.py`: the NSE trading calendar.
-- [ ] `download.py`: cash + F&O bhavcopies for 2015 to the present, cached, both formats parsed. Start this early, since it runs in the background.
+- [x] Scaffold the repo as in section 4, with `pyproject.toml`, ruff, pytest and `.gitignore` (which excludes `data/`).
+- [x] `utils/calendar.py`: the NSE trading calendar.
+- [x] `download.py`: cash + F&O bhavcopies for 2015 to the present, cached, both formats parsed. Start this early, since it runs in the background.
 - [ ] `universe.py` + `tests/test_universe.py`. The tests check: no stock enters before its data exists, exactly 200 names per month after the warm-up, and `has_futures` matches the F&O file.
 - [ ] `adjust.py` + `panel.py`: returns, ±30% flags, circuit flags.
 - [ ] `notebooks/00_data_sanity.ipynb`: names per day, return distributions, the 20 largest moves listed for a manual check.
@@ -169,10 +169,14 @@ For each target stock i, at each walk-forward refit:
 
 ## 10. Open items to verify
 
-- [ ] Exact date of the bhavcopy format change, and the column mapping between the old and new layouts.
+- [x] Exact date of the bhavcopy format change, and the column mapping between the old and new layouts.
+  Verified 2026-12-06: new UDiFF format (nsearchives) available from 2024-01-02; old format (archives) returns 404 from ~2024-12. Cutover set to 2024-01-01 in `configs/base.yaml`. Column maps documented in `src/leadlag/data/download.py`.
 - [ ] That `PREVCLOSE` is adjusted for splits and bonuses on ex-dates (check at least 3 known events).
-- [ ] How the F&O bhavcopy identifies stock futures versus index futures, so `has_futures` is built correctly.
+- [x] How the F&O bhavcopy identifies stock futures versus index futures, so `has_futures` is built correctly.
+  Verified: old format uses `INSTRUMENT == "FUTSTK"`; new UDiFF uses `FinInstrmTp == "STF"`. Both normalised to `FUTSTK` in the output schema. See `download.py:_FO_INSTRUMENT_MAP`.
 - [ ] The current rates for STT, exchange transaction charges, SEBI fees, stamp duty and GST on cash delivery and stock futures. Look them up from official sources before writing `costs.py`, and record each rate with its source and effective date in `configs/base.yaml`. These rates have changed in recent budgets, so don't use remembered values.
 
+**Flag (calendar accuracy):** `pandas_market_calendars` NSE calendar shows 2025-01-01 as a trading day, but NSE observes New Year's Day. Cross-check the full NSE holiday list before `universe.py` goes live — a wrong holiday moves a month boundary by one day.
+
 ---
-Next session starts with: Sunday 1, block 1 (scaffold + start the download).
+Next session starts with: Sunday 1, block 2 — `universe.py` + `tests/test_universe.py` + `adjust.py` + `panel.py`. The download is running in the background (PID 97331, `data/download.log`). Check `data/raw/` coverage before building the universe.
